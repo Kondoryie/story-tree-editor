@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-build" content="2026-12-08T08:53:00Z">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-build" content="2026-12-08T09:10:00Z">
 <title>故事树 · 分列编辑器</title>
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202124;background:#f5f6f8}*{box-sizing:border-box}body{margin:0}.app{max-width:1600px;margin:0 auto;padding:22px 20px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}.brand{font-size:19px;font-weight:700}.muted{color:#777;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.filebtn{border:1px solid #ddd;background:#fff;border-radius:8px;padding:8px 11px;cursor:pointer;color:#333;font-size:13px}button:hover,.filebtn:hover{background:#f0f1f2}.primary{background:#24272b;color:white;border-color:#24272b}.primary:hover{background:#3a3e43}.updatebar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 12px;background:#fff;border:1px solid #e5e6e8;border-radius:9px;font-size:12px;color:#666}.updatebar button{padding:5px 9px;font-size:12px}.updatebar #updateStatus{flex:1}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:stretch}.panel{background:#fff;border:1px solid #e5e6e8;border-radius:12px;overflow:hidden;min-width:0}.panelhead{padding:14px 16px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;gap:10px}.panelhead input{font-size:17px;font-weight:650;border:0;outline:0;width:70%;color:#222}.status{font-size:12px;color:#888;white-space:nowrap}.columns-wrap{overflow-x:auto;min-height:490px;padding:12px;scrollbar-width:thin}.columns{display:flex;align-items:stretch;gap:0;min-height:465px;width:max-content;min-width:100%}.column{width:270px;min-height:465px;max-height:calc(100vh - 230px);overflow-y:auto;background:transparent;border:0;border-right:1px solid #e7e9ec;border-radius:0;flex:0 0 270px;padding:0 12px}.column:last-child{border-right:0}.column:fullscreen{width:100vw!important;height:100vh!important;max-height:none!important;min-height:100vh!important;flex:0 0 100vw!important;padding:18px 24px;background:#fff;overflow:auto;border:0}.column:fullscreen .colhead{top:0}.column:fullscreen .colitems{padding:12px 4px}.column.root-column{width:310px;flex-basis:310px}.colhead{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #f0f1f2;padding:11px 4px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:#656b73}.colhead button{padding:4px 7px;font-size:12px}.column-name{min-width:0;width:145px;max-width:65%;border:0;background:transparent;outline:0;font:inherit;font-size:12px;font-weight:700;color:#656b73;padding:3px 2px;border-radius:4px}.column-name:focus{background:#f4f5f6;box-shadow:0 0 0 1px #d4d8dc}.colhead .head-actions{opacity:0;pointer-events:none;transition:opacity .12s}.column:hover .colhead .head-actions,.column:focus-within .colhead .head-actions{opacity:1;pointer-events:auto}.colitems{padding:5px 0}.nodecard{position:relative;background:transparent;border:0;border-radius:3px;padding:3px 4px;margin-bottom:1px;transition:opacity .14s,background .14s;cursor:pointer}.nodecard.selected{background:#f1f3f5;padding:3px 4px;opacity:1!important}.nodecard.dimmed{opacity:.32}.nodecard.focus-child{opacity:1!important;background:#f7f8f9}.nodecard.focus-ancestor{opacity:1!important;background:#eef2f5}.nodecard:hover{background:#f7f8f9}.node-top{display:flex;align-items:flex-start;gap:5px}.nodeinput{display:block;flex:1;min-width:0;width:100%;border:0;background:transparent;outline:0;padding:1px 22px 1px 2px;font:inherit;font-size:14px;line-height:1.5;color:#252525;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}.nodeinput:focus{background:#fff;border-radius:4px;box-shadow:0 0 0 1px #c8d2dc}.draghandle{flex:0 0 12px;width:12px;color:#b6bbc1;font-size:13px;line-height:18px;cursor:grab;opacity:0;user-select:none;text-align:center}.nodecard:hover .draghandle{opacity:1}.nodecard.dragging{opacity:.35}.nodecard.drop-before{box-shadow:inset 0 2px #8296aa}.nodecard.drop-after{box-shadow:inset 0 -2px #8296aa}.node-actions{display:flex;gap:0;justify-content:flex-end;position:absolute;right:2px;top:1px;margin:0;padding:0;background:transparent;opacity:0;pointer-events:none;transition:opacity .12s;z-index:1}.nodecard:hover .node-actions{opacity:1;pointer-events:auto}.node-actions button{width:17px;height:20px;padding:0;border:0;background:transparent;color:#888;font-size:15px;line-height:20px;white-space:nowrap;border-radius:3px}.node-actions button:hover{background:#f0eaea;color:#b42318}.node-actions button:hover{background:#edf0f3;color:#222}.node-actions button:hover{background:#edf0f3;color:#222}.node-preview{font-size:11px;line-height:1.35;color:#858b92;margin:1px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.column-empty{padding:16px 10px;color:#a0a4aa;font-size:12px;line-height:1.6}.hint{padding:10px 14px;border-top:1px solid #eee;color:#777;font-size:12px;line-height:1.8}.side{padding:15px;min-width:0}.side h3{font-size:14px;margin:0 0 13px}.side label{display:block;font-size:12px;color:#777;margin:13px 0 6px}.side select,.side input,.side textarea{width:100%;border:1px solid #e1e2e4;border-radius:8px;padding:9px;background:#fff;font:13px inherit;outline:0}.side textarea{min-height:190px;resize:vertical;line-height:1.6}.side input:focus,.side textarea:focus,.side select:focus{border-color:#9aaaba}.tagrow{display:flex;align-items:center;gap:7px}.tagrow select{flex:1}.empty{color:#999;font-size:13px;line-height:1.7;padding:12px}.filebtn input{display:none}.crumb{font-size:11px;color:#92979e;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.column-count{font-weight:400;color:#999;margin-left:5px}.kbd{border:1px solid #ddd;border-radius:4px;padding:1px 4px;background:#fafafa;color:#666}@media(max-width:900px){.workspace{grid-template-columns:1fr}.side{order:2}.column{max-height:55vh}.top{align-items:flex-start;flex-direction:column}}@media(max-width:520px){.app{padding:13px 9px}.column.root-column{width:265px;flex-basis:265px}.column{width:245px;flex-basis:245px}}
@@ -17,9 +17,23 @@ const KEY='story-tree-editor-v1';
 const updateStatus=document.getElementById('updateStatus');
 const updateButton=document.getElementById('updateCheck');
 const currentBuild=document.querySelector('meta[name="app-build"]')?.content||'';
-async function checkPublishedVersion(){
- updateButton.disabled=true;updateButton.textContent='检查中…';
- updateStatus.textContent='正在检查线上网页版本…';
+async let updatePromptShown=false;
+function showUpdatePrompt(){
+ if(updatePromptShown)return;
+ updatePromptShown=true;
+ let modal=document.getElementById('updatePrompt');
+ if(!modal){
+  modal=document.createElement('div');modal.id='updatePrompt';
+  modal.style.cssText='position:fixed;inset:0;z-index:100000;background:#18202a66;display:flex;align-items:center;justify-content:center;padding:18px';
+  modal.innerHTML='<div style="width:min(360px,100%);background:#fff;border:1px solid #e1e5e9;border-radius:12px;padding:20px;box-shadow:0 12px 40px #0003;color:#252a31"><div style="font-size:16px;font-weight:700;margin-bottom:8px">编辑器有新版本</div><div style="font-size:13px;line-height:1.7;color:#626b75;margin-bottom:16px">新版本已经发布。刷新页面即可使用最新功能。你的故事内容保存在本地，刷新前请先结束当前输入。</div><div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" id="updateLater">稍后</button><button type="button" id="updateReload" style="background:#27384a;color:white;border-color:#27384a">立即刷新</button></div></div>';
+  document.body.appendChild(modal);
+  document.getElementById('updateLater').onclick=()=>{modal.remove();updatePromptShown=false;updateStatus.textContent='发现新版本，稍后刷新即可。'};
+  document.getElementById('updateReload').onclick=()=>location.reload();
+ }
+}
+async function checkPublishedVersion(silent=false){
+ if(updateButton.disabled)return;
+ if(!silent){updateButton.disabled=true;updateButton.textContent='检查中…';updateStatus.textContent='正在检查线上网页版本…';}
  try{
   const url=new URL(location.href);url.searchParams.set('version_check',String(Date.now()));
   const response=await fetch(url.toString(),{cache:'no-store'});
@@ -29,20 +43,21 @@ async function checkPublishedVersion(){
   const publishedBuild=doc.querySelector('meta[name="app-build"]')?.content||'';
   if(!publishedBuild)throw new Error('暂时无法读取线上版本号');
   if(publishedBuild!==currentBuild){
-   updateStatus.textContent='发现新版本，已经发布。现在可以刷新网页。';
-   updateStatus.style.color='#18733c';
-  }else{
-   updateStatus.textContent='当前网页已是最新版本。';
-   updateStatus.style.color='#666';
+   updateStatus.textContent='发现新版本，已自动提醒刷新。';updateStatus.style.color='#18733c';
+   showUpdatePrompt();
+  }else if(!silent){
+   updateStatus.textContent='当前网页已是最新版本。';updateStatus.style.color='#666';
   }
  }catch(error){
-  updateStatus.textContent='检查失败：暂时无法确认网页是否更新。请稍后重试。';
-  updateStatus.style.color='#a15b19';
+  if(!silent){updateStatus.textContent='检查失败：暂时无法确认网页是否更新。请稍后重试。';updateStatus.style.color='#a15b19';}
  }finally{
-  updateButton.disabled=false;updateButton.textContent='检查更新';
+  if(!silent){updateButton.disabled=false;updateButton.textContent='检查更新';}
  }
 }
-updateButton.addEventListener('click',checkPublishedVersion);
+updateButton.addEventListener('click',()=>checkPublishedVersion(false));
+checkPublishedVersion(true);
+setInterval(()=>checkPublishedVersion(true),30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPublishedVersion(true)});
 
 window.addEventListener('error',e=>{
  console.error('故事树编辑器运行错误：',e.error||e.message);
