@@ -2,68 +2,197 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>故事树编辑器</title>
+<title>故事树 · 分列编辑器</title>
 <style>
-:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#252525;background:#fafafa}
-*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column}
-header{height:54px;flex:none;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid #e5e5e5;background:#fff}
-header strong{font-size:15px;font-weight:650;margin-right:auto}
-button{font:inherit;border:1px solid #ddd;background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;color:#444}button:hover{background:#f2f2f2}
-main{display:flex;min-height:0;flex:1}.workspace{display:flex;overflow:auto;flex:1;padding:18px 0 24px}
-.column{flex:0 0 280px;min-width:240px;padding:0 14px;border-right:1px solid #e5e5e5}
-.colhead{font-size:11px;color:#999;letter-spacing:.04em;margin:0 0 14px 4px;cursor:text;min-height:24px;display:flex;align-items:center;justify-content:space-between;gap:8px}.colhead:hover{color:#555}.colhead input{font-size:11px;padding:2px 4px;max-width:220px}.add-child-top{font-size:11px;color:#999;border:0;background:transparent;padding:3px 5px;white-space:nowrap}.add-child-top:hover{color:#333;background:#f0f0f0}
-.node{display:flex;align-items:flex-start;gap:7px;padding:5px 6px;margin:1px 0;border-radius:5px;cursor:pointer;min-height:29px;position:relative}
-.node:hover{background:#f0f0f0}.node.selected{background:#e9eef8;color:#182d50}.node.path{background:#f0f3f8}.node.dim{opacity:.3}
-.dot{width:7px;height:7px;border-radius:50%;flex:none;margin-top:7px}.node-text{font-size:13px;line-height:19px;white-space:pre-wrap;overflow-wrap:anywhere;flex:1;min-width:0}
-.drag{color:#bbb;cursor:grab;opacity:0;font-size:13px}.node:hover .drag{opacity:1}.del{opacity:0;border:0;padding:0 3px;background:transparent;color:#999}.node:hover .del{opacity:1}
-.add{margin:7px 0 0 4px;color:#999;border:0;background:transparent;font-size:12px}
-aside{width:310px;border-left:1px solid #e5e5e5;background:#fff;padding:18px;overflow:auto;flex:none}
-aside h3{font-size:14px;margin:0 0 18px}label{display:block;font-size:12px;color:#777;margin:13px 0 6px}
-input,select,textarea{width:100%;font:inherit;font-size:13px;border:1px solid #ddd;border-radius:5px;padding:8px;background:#fff;color:#222}
-textarea{resize:vertical;min-height:110px;line-height:1.55}
-.hint{font-size:12px;color:#aaa;line-height:1.6}
-.toolbar{display:flex;gap:6px}input[type=file]{display:none}
-@media(max-width:760px){aside{width:260px}.column{flex-basis:240px}}
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202124;background:#f5f6f8}*{box-sizing:border-box}body{margin:0}.app{max-width:1600px;margin:0 auto;padding:22px 20px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}.brand{font-size:19px;font-weight:700}.muted{color:#777;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}button,.filebtn{border:1px solid #ddd;background:#fff;border-radius:8px;padding:8px 11px;cursor:pointer;color:#333;font-size:13px}button:hover,.filebtn:hover{background:#f0f1f2}.primary{background:#24272b;color:white;border-color:#24272b}.primary:hover{background:#3a3e43}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:stretch}.panel{background:#fff;border:1px solid #e5e6e8;border-radius:12px;overflow:hidden;min-width:0}.panelhead{padding:14px 16px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;gap:10px}.panelhead input{font-size:17px;font-weight:650;border:0;outline:0;width:70%;color:#222}.status{font-size:12px;color:#888;white-space:nowrap}.filterbar{display:flex;gap:6px;flex-wrap:wrap;padding:9px 13px;border-bottom:1px solid #eee}.filterbar button{font-size:12px;padding:6px 9px}.filterbar button.active{outline:2px solid #8898a8;background:#eef2f6}.columns-wrap{overflow-x:auto;min-height:490px;padding:12px;scrollbar-width:thin}.columns{display:flex;align-items:stretch;gap:0;min-height:465px;width:max-content;min-width:100%}.column{width:270px;min-height:465px;max-height:calc(100vh - 230px);overflow-y:auto;background:transparent;border:0;border-right:1px solid #e7e9ec;border-radius:0;flex:0 0 270px;padding:0 12px}.column:last-child{border-right:0}.column.root-column{width:310px;flex-basis:310px}.colhead{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #f0f1f2;padding:11px 4px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:#656b73}.colhead button{padding:4px 7px;font-size:12px}.colitems{padding:5px 0}.nodecard{position:relative;background:transparent;border:0;border-radius:3px;padding:3px 4px;margin-bottom:1px;transition:opacity .14s,background .14s;cursor:pointer}.nodecard.selected{background:#f1f3f5;padding:3px 4px;opacity:1!important}.nodecard.dimmed{opacity:.32}.nodecard.focus-child{opacity:1!important;background:#f7f8f9}.nodecard.focus-ancestor{opacity:1!important;background:#eef2f5}.nodecard:hover{background:#f7f8f9}.node-top{display:flex;align-items:flex-start;gap:5px}.nodeinput{display:block;flex:1;min-width:0;width:100%;border:0;background:transparent;outline:0;padding:1px 22px 1px 2px;font:inherit;font-size:14px;line-height:1.5;color:#252525;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}.nodeinput:focus{background:#fff;border-radius:4px;box-shadow:0 0 0 1px #c8d2dc}.draghandle{flex:0 0 12px;width:12px;color:#b6bbc1;font-size:13px;line-height:18px;cursor:grab;opacity:0;user-select:none;text-align:center}.nodecard:hover .draghandle{opacity:1}.nodecard.dragging{opacity:.35}.nodecard.drop-before{box-shadow:inset 0 2px #8296aa}.nodecard.drop-after{box-shadow:inset 0 -2px #8296aa}.tagdot{display:inline-block;flex:0 0 7px;width:7px;height:7px;border-radius:50%;margin:8px 3px 0 1px}.tag-synopsis{background:#fde8e8;color:#b42318}.tag-outline{background:#fff3cd;color:#8a6100}.tag-prose{background:#e5f1ff;color:#1759a6}.tag-pending{background:#eceef0;color:#626970}.node-actions{display:flex;gap:0;justify-content:flex-end;position:absolute;right:2px;top:1px;margin:0;padding:0;background:transparent;opacity:0;pointer-events:none;transition:opacity .12s;z-index:1}.nodecard:hover .node-actions{opacity:1;pointer-events:auto}.node-actions button{width:17px;height:20px;padding:0;border:0;background:transparent;color:#888;font-size:15px;line-height:20px;white-space:nowrap;border-radius:3px}.node-actions button:hover{background:#f0eaea;color:#b42318}.node-actions button:hover{background:#edf0f3;color:#222}.node-actions button:hover{background:#edf0f3;color:#222}.node-preview{font-size:11px;line-height:1.35;color:#858b92;margin:1px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.column-empty{padding:16px 10px;color:#a0a4aa;font-size:12px;line-height:1.6}.hint{padding:10px 14px;border-top:1px solid #eee;color:#777;font-size:12px;line-height:1.8}.side{padding:15px;min-width:0}.side h3{font-size:14px;margin:0 0 13px}.side label{display:block;font-size:12px;color:#777;margin:13px 0 6px}.side select,.side input,.side textarea{width:100%;border:1px solid #e1e2e4;border-radius:8px;padding:9px;background:#fff;font:13px inherit;outline:0}.side textarea{min-height:190px;resize:vertical;line-height:1.6}.side input:focus,.side textarea:focus,.side select:focus{border-color:#9aaaba}.tagrow{display:flex;align-items:center;gap:7px}.tagrow select{flex:1}.empty{color:#999;font-size:13px;line-height:1.7;padding:12px}.filebtn input{display:none}.crumb{font-size:11px;color:#92979e;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.column-count{font-weight:400;color:#999;margin-left:5px}.kbd{border:1px solid #ddd;border-radius:4px;padding:1px 4px;background:#fafafa;color:#666}@media(max-width:900px){.workspace{grid-template-columns:1fr}.side{order:2}.column{max-height:55vh}.top{align-items:flex-start;flex-direction:column}}@media(max-width:520px){.app{padding:13px 9px}.column.root-column{width:265px;flex-basis:265px}.column{width:245px;flex-basis:245px}}
 </style></head>
-<body>
-<header><strong>故事树编辑器</strong><button id="newRoot">＋ 主线</button><button id="export">导出 JSON</button><button id="importBtn">导入 JSON</button><input id="importFile" type="file" accept=".json,application/json"></header>
-<main><section class="workspace" id="workspace"></section><aside><h3>词条详情</h3><div id="details" class="hint">选择一个词条以编辑内容。</div></aside></main>
+<body><main class="app">
+<header class="top"><div><div class="brand">故事树 · 分列编辑器</div><div class="muted">每列显示该层级的全部词条；选中一项后，其余词条淡化，并在右侧展开下一级</div></div><div class="actions"><button id="addRoot">＋ 新建主线</button><button id="export">导出备份</button><label class="filebtn">导入备份<input id="import" type="file" accept="application/json"></label></div></header>
+<div class="workspace"><section class="panel"><div class="panelhead"><input id="projectTitle" value="未命名故事" aria-label="故事标题"><span class="status" id="saveStatus">已自动保存</span></div><div class="filterbar" id="filters"><button data-filter="all" class="active">全部</button><button data-filter="synopsis">红色 · 梗概</button><button data-filter="outline">黄色 · 大纲</button><button data-filter="prose">蓝色 · 正文</button><button data-filter="pending">灰色 · 待定</button></div><div class="columns-wrap" id="columnsWrap"><div class="columns" id="columns"></div></div><div class="hint">操作：点击词条后，同级其他词条淡化，右侧只显示该词条的直接子项；再次点击所选词条或点击空白处，恢复全部内容。<span class="kbd">Enter</span> 新建同级　<span class="kbd">Tab</span> 下沉一级　<span class="kbd">Shift</span>+<span class="kbd">Tab</span> 上浮一级。每列显示该父级下的全部子词条。</div></section>
+<aside class="panel side"><h3>节点详情</h3><div id="details"><div class="empty">选择一个词条，在这里补充更详细的情节、动作、对白或备注。</div></div></aside></div></main>
 <script>
-const colors={梗概:'#e45b5b',大纲:'#e4bd42',正文:'#4c8bd9',待定:'#aaa'};
-let nodes=[],selected=null,dragId=null;
-let columnNames={};
-try{columnNames=JSON.parse(localStorage.getItem('story-tree-editor-column-names')||'{}');if(!columnNames||typeof columnNames!=='object'||Array.isArray(columnNames))columnNames={}}catch(e){columnNames={}}
-const defaultColumnNames=['主线 / 梗概','下一级','细化内容','正文'];
-const $=s=>document.querySelector(s);
-const uid=()=>Math.random().toString(36).slice(2,10);
-function save(){localStorage.setItem('story-tree-editor-data',JSON.stringify(nodes))}
-function get(id){return nodes.find(n=>n.id===id)}
-function children(pid){return nodes.filter(n=>n.parent===pid)}
-function path(id){let a=[];while(id){let n=get(id);if(!n)break;a.unshift(n.id);id=n.parent}return a}
-function add(parent=null){let n={id:uid(),parent,title:'新词条',tag:'梗概',body:''};nodes.push(n);selected=n.id;save();render();let el=document.querySelector('[data-id="'+n.id+'"] .node-text');if(el)editInline(n,el)}
-function remove(id){if(!confirm('删除这个词条及其全部子级？'))return;let gone=new Set([id]);let changed=true;while(changed){changed=false;nodes.forEach(n=>{if(gone.has(n.parent)&&!gone.has(n.id)){gone.add(n.id);changed=true}})}nodes=nodes.filter(n=>!gone.has(n.id));if(gone.has(selected))selected=null;save();render()}
-function editInline(n,el){el.contentEditable='true';el.focus();const range=document.createRange();range.selectNodeContents(el);range.collapse(false);getSelection().removeAllRanges();getSelection().addRange(range);function done(){el.contentEditable='false';n.title=el.innerText.trim()||'未命名';save();render()}el.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();done();add(n.parent)}if(e.key==='Escape'){el.innerText=n.title;el.contentEditable='false'}};el.onblur=done}
-function nodeDepth(n){let d=0,p=n.parent;while(p){const parent=get(p);if(!parent)break;d++;p=parent.parent}return d}
-function render(){const root=children(null),ws=$('#workspace');ws.innerHTML='';let levels=[],activePath=selected?path(selected):[];
-if(selected){levels=[root];let cur=get(selected);while(cur){levels.unshift(children(cur.id));cur=cur.parent?get(cur.parent):null}levels.shift();levels.unshift(root)}
-else{let maxDepth=nodes.reduce((m,n)=>Math.max(m,nodeDepth(n)),0);for(let d=0;d<=maxDepth;d++)levels.push(nodes.filter(n=>nodeDepth(n)===d))}
-levels.forEach((list,i)=>{if(!list.length&&i>0)return;let col=document.createElement('div');col.className='column';let h=document.createElement('div');h.className='colhead';const heading=document.createElement('span');heading.textContent=columnNames[i]||defaultColumnNames[i]||('第'+(i+1)+'层');h.title='双击修改这一列的名称';heading.ondblclick=e=>{e.stopPropagation();const old=columnNames[i]||defaultColumnNames[i]||('第'+(i+1)+'层');const input=document.createElement('input');input.value=old;heading.replaceWith(input);input.focus();input.select();const finish=()=>{const value=input.value.trim();if(value){columnNames[i]=value;localStorage.setItem('story-tree-editor-column-names',JSON.stringify(columnNames))}render()};input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();finish()}if(ev.key==='Escape')render()};input.onblur=finish};const addTop=document.createElement('button');addTop.className='add-child-top';addTop.textContent='＋ 添加子级';addTop.onclick=e=>{e.stopPropagation();add(list.length?list[0].parent:(i===0?null:(selected||null)))};h.append(heading,addTop);col.append(h);
-list.forEach(n=>{let row=document.createElement('div');row.className='node'+(n.id===selected?' selected':activePath.includes(n.id)&&n.id!==selected?' path':'')+(selected&&!activePath.includes(n.id)?' dim':'');row.dataset.id=n.id;row.draggable=true;
-let handle=document.createElement('span');handle.className='drag';handle.textContent='⠿';let dot=document.createElement('i');dot.className='dot';dot.style.background=colors[n.tag]||'#aaa';let txt=document.createElement('span');txt.className='node-text';txt.textContent=n.title;let del=document.createElement('button');del.className='del';del.textContent='×';del.title='删除';del.onclick=e=>{e.stopPropagation();remove(n.id)};
-row.append(handle,dot,txt,del);row.onclick=()=>{if(selected===n.id){selected=null;render()}else{selected=n.id;render()}};txt.ondblclick=e=>{e.stopPropagation();editInline(n,txt)};
-row.addEventListener('dragstart',e=>{dragId=n.id;e.dataTransfer.setData('text/plain',n.id)});row.addEventListener('dragover',e=>e.preventDefault());row.addEventListener('drop',e=>{e.preventDefault();let moving=get(dragId);if(!moving||moving.id===n.id||path(n.id).includes(moving.id))return;moving.parent=n.parent;let from=nodes.indexOf(moving),to=nodes.indexOf(n);nodes.splice(from,1);nodes.splice(to,0,moving);save();render()});
-col.append(row)});
-ws.append(col)});
-renderDetails()}
-function renderDetails(){let box=$('#details'),n=get(selected);if(!n){box.className='hint';box.textContent='选择一个词条以编辑内容。';return}box.className='';box.innerHTML='';
-function field(label,el){let l=document.createElement('label');l.textContent=label;box.append(l,el)}
-let title=document.createElement('input');title.value=n.title;title.oninput=()=>{n.title=title.value;save();let el=document.querySelector('[data-id="'+n.id+'"] .node-text');if(el)el.textContent=n.title};field('词条名称',title);
-let tag=document.createElement('select');Object.keys(colors).forEach(k=>{let o=document.createElement('option');o.value=k;o.textContent=k;tag.append(o)});tag.value=n.tag;tag.onchange=()=>{n.tag=tag.value;save();render()};field('标签',tag);
-let parent=document.createElement('select');let none=document.createElement('option');none.value='';none.textContent='无（顶层）';parent.append(none);nodes.filter(x=>x.id!==n.id&&!path(x.id).includes(n.id)).forEach(x=>{let o=document.createElement('option');o.value=x.id;o.textContent=x.title;parent.append(o)});parent.value=n.parent||'';parent.onchange=()=>{n.parent=parent.value||null;save();render()};field('所属上级',parent);
-let body=document.createElement('textarea');body.value=n.body||'';body.placeholder='在这里写详细正文、场景内容或备注…';body.oninput=()=>{n.body=body.value;save()};field('详细正文 / 备注',body);
-let addChild=document.createElement('button');addChild.textContent='＋ 添加子级';addChild.style.marginTop='14px';addChild.onclick=()=>add(n.id);box.append(addChild)}
-$('#newRoot').onclick=()=>add(null);$('#export').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(nodes,null,2)],{type:'application/json'}));a.href=u;a.download='story-tree-backup.json';a.click();URL.revokeObjectURL(u)};
-$('#importBtn').onclick=()=>$('#importFile').click();$('#importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!Array.isArray(v))throw Error();nodes=v;selected=null;save();render()}catch{alert('JSON 文件格式不正确')}e.target.value=''};
-document.addEventListener('click',e=>{if(e.target===$('#workspace')){selected=null;render()}});
-try{nodes=JSON.parse(localStorage.getItem('story-tree-editor-data')||'[]');if(!Array.isArray(nodes))nodes=[]}catch(e){nodes=[]}try{render()}catch(err){console.error(err);const ws=$('#workspace');ws.innerHTML='<div style="padding:24px;color:#a33;font-size:13px">编辑器加载出错：'+String(err&&err.message||err).replace(/[&<>]/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[s]))+'。请把这段错误文字发给我。</div>'}
+const KEY='story-tree-editor-v1';
+window.addEventListener('error',e=>{
+ console.error('故事树编辑器运行错误：',e.error||e.message);
+ let box=document.getElementById('runtimeError');
+ if(!box){box=document.createElement('div');box.id='runtimeError';box.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#fff4f2;border:1px solid #e3aaa2;color:#7d271d;padding:10px 12px;border-radius:8px;font:12px/1.5 sans-serif;box-shadow:0 2px 12px #0002';document.body.appendChild(box)}
+ box.textContent='操作未完成：'+(e.message||'发生未知错误')+'。请截图此提示，以便定位问题。';
+});
+window.addEventListener('unhandledrejection',e=>{
+ console.error('故事树编辑器异步错误：',e.reason);
+ let box=document.getElementById('runtimeError');
+ if(!box){box=document.createElement('div');box.id='runtimeError';box.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#fff4f2;border:1px solid #e3aaa2;color:#7d271d;padding:10px 12px;border-radius:8px;font:12px/1.5 sans-serif;box-shadow:0 2px 12px #0002';document.body.appendChild(box)}
+ box.textContent='操作未完成：'+String(e.reason||'发生未知错误')+'。请截图此提示，以便定位问题。';
+});
+
+let state={title:'未命名故事',filter:'all',focusPath:[],focusParent:null,nodes:[{id:'n1',parent:null,text:'我起床',body:'',tag:'pending',open:true},{id:'n2',parent:null,text:'我吃了饭',body:'',tag:'synopsis',open:true},{id:'n3',parent:null,text:'我睡觉',body:'',tag:'pending',open:true},{id:'n4',parent:'n2',text:'吃饭时发现了虫子',body:'',tag:'outline',open:true},{id:'n5',parent:'n4',text:'虫子出现在米饭里',body:'虫子已经被煮熟。',tag:'prose',open:true}] ,selected:'n2'};
+const TAGS={synopsis:{label:'梗概',color:'#dc4444'},outline:{label:'大纲',color:'#d6a51b'},prose:{label:'正文',color:'#3989dc'},pending:{label:'待定',color:'#909399'}};let customTags={};
+let treeCache=null;
+function buildTreeCache(){
+ const byId=new Map(),children=new Map(),depths=new Map(),descCache=new Map();
+ for(const n of state.nodes){
+  if(!n||n.id==null)continue;
+  byId.set(String(n.id),n);
+  const p=n.parent==null?null:String(n.parent);
+  if(!children.has(p))children.set(p,[]);
+  children.get(p).push(n);
+ }
+ // Calculate depths iteratively: no recursive calls, even for very deep stories.
+ for(const n of state.nodes){
+  const chain=[],seen=new Set();let cur=n,base=-1;
+  while(cur){
+   const id=String(cur.id);
+   if(depths.has(id)){base=depths.get(id);break;}
+   if(seen.has(id)){base=-1;break;}
+   seen.add(id);chain.push(cur);
+   cur=cur.parent==null?null:byId.get(String(cur.parent));
+  }
+  let d=base;
+  for(let i=chain.length-1;i>=0;i--){d++;depths.set(String(chain[i].id),d);}
+ }
+ treeCache={byId,children,depths,descCache};
+}
+function ensureTreeCache(){if(!treeCache)buildTreeCache();return treeCache;}
+const $=s=>document.querySelector(s),uid=()=> 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function load(){
+ try{
+  let raw=localStorage.getItem(KEY);if(!raw)return;
+  let v=JSON.parse(raw);if(!v||!Array.isArray(v.nodes))return;
+  const seen=new Set(),clean=[];
+  for(const item of v.nodes){
+   if(!item||typeof item!=='object')continue;
+   let n={...item,id:String(item.id||uid()),text:String(item.text??'新词条'),body:String(item.body??''),tag:item.tag||'pending',parent:item.parent==null?null:String(item.parent)};
+   if(seen.has(n.id))n.id=uid();seen.add(n.id);clean.push(n);
+  }
+  const ids=new Set(clean.map(n=>n.id));
+  clean.forEach(n=>{if(n.parent&&!ids.has(n.parent))n.parent=null});
+  // Break accidental parent cycles in linear time.
+  const cleanById=new Map(clean.map(n=>[n.id,n]));
+  const settled=new Set();
+  for(const n of clean){
+   let chain=[],positions=new Map(),cur=n;
+   while(cur&&!settled.has(cur.id)){
+    if(positions.has(cur.id)){cur.parent=null;break;}
+    positions.set(cur.id,chain.length);chain.push(cur);
+    cur=cur.parent==null?null:cleanById.get(cur.parent);
+   }
+   for(const item of chain)settled.add(item.id);
+  }
+  state={...state,...v,nodes:clean};
+  state.focusPath=Array.isArray(v.focusPath)?v.focusPath.filter(id=>ids.has(String(id))).map(String):[];
+  state.selected=state.selected&&ids.has(String(state.selected))?String(state.selected):null;
+  customTags=v.customTags&&typeof v.customTags==='object'?v.customTags:{};treeCache=null;
+ }catch(e){console.warn('故事树数据读取失败，已使用空白初始状态',e)}
+}
+let saveTimer=null;
+function flushSave(){
+ if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
+ try{localStorage.setItem(KEY,JSON.stringify({...state,customTags}));$('#saveStatus').textContent='已自动保存'}
+ catch(e){$('#saveStatus').textContent='保存失败：请导出备份';console.error('保存失败',e)}
+}
+function save(){
+ // Data changes invalidate the structural cache; persistence is debounced to avoid
+ // serializing a large story synchronously on every keystroke.
+ treeCache=null;
+ if(saveTimer)clearTimeout(saveTimer);
+ $('#saveStatus').textContent='正在保存…';
+ saveTimer=setTimeout(flushSave,300);
+}
+window.addEventListener('pagehide',flushSave);
+function kids(id){const key=id==null?null:String(id);return ensureTreeCache().children.get(key)||[]}
+function descendants(id){
+ const cache=ensureTreeCache(),key=String(id);
+ if(cache.descCache.has(key))return cache.descCache.get(key).slice();
+ const out=[],seen=new Set([key]),stack=[...(cache.children.get(key)||[])].reverse();
+ while(stack.length){
+  const n=stack.pop(),nid=String(n.id);
+  if(seen.has(nid))continue;
+  seen.add(nid);out.push(n);
+  const children=cache.children.get(nid)||[];
+  for(let i=children.length-1;i>=0;i--)stack.push(children[i]);
+ }
+ cache.descCache.set(key,out);
+ return out.slice();
+}
+function tagInfo(tag){return TAGS[tag]||customTags[tag]||TAGS.pending}
+function getPath(id){
+ const byId=ensureTreeCache().byId,path=[],seen=new Set();let n=byId.get(String(id));
+ while(n&&!seen.has(String(n.id))){const key=String(n.id);seen.add(key);path.unshift(key);n=n.parent==null?null:byId.get(String(n.parent));}
+ return path;
+}
+function depthOf(n){if(!n)return 0;return ensureTreeCache().depths.get(String(n.id))??0}
+function selectedNode(){return state.nodes.find(n=>n.id===state.selected)||null}
+function filteredKids(parent){let arr=kids(parent);return state.filter==='all'?arr:arr.filter(n=>n.tag===state.filter)}
+function insertAfterSubtree(node,newNode){let ds=new Set([node.id,...descendants(node.id).map(x=>x.id)]),i=state.nodes.findIndex(n=>n.id===node.id);while(i+1<state.nodes.length&&ds.has(state.nodes[i+1].id))i++;state.nodes.splice(i+1,0,newNode)}
+function add(parent=null,after=null){let n={id:uid(),parent,text:'新词条',body:'',tag:'pending',open:true};if(after)insertAfterSubtree(after,n);else if(parent){let p=state.nodes.find(x=>x.id===parent);if(p)insertAfterSubtree(p,n);else state.nodes.push(n)}else state.nodes.push(n);treeCache=null;state.selected=n.id;state.focusPath=getPath(n.id);state.focusParent=null;save();render();focusSelected()}
+function focusSelected(){setTimeout(()=>{let el=document.querySelector(`[data-id="${state.selected}"] .nodeinput`);if(el){el.focus();el.select()}},30)}
+function setParent(node,newParent){if(newParent===node.id||descendants(node.id).some(x=>x.id===newParent))return false;node.parent=newParent;return true}
+function indent(n){let siblings=kids(n.parent),i=siblings.findIndex(x=>x.id===n.id);if(i<=0)return;let p=siblings[i-1];setParent(n,p.id)}
+function outdent(n){if(!n.parent)return;let p=state.nodes.find(x=>x.id===n.parent);if(p)n.parent=p.parent}
+function move(n,dir){let sib=kids(n.parent),i=sib.findIndex(x=>x.id===n.id),j=i+dir;if(j<0||j>=sib.length)return;let a=sib[i],b=sib[j],blockA=[a,...descendants(a.id)],blockB=[b,...descendants(b.id)],ordered=[];for(let x of state.nodes){if(x===a){ordered.push(...(dir<0?blockB:blockA),...(dir<0?blockA:blockB));continue}if(blockA.includes(x)||blockB.includes(x))continue;ordered.push(x)}state.nodes=ordered}
+function remove(n){if(!confirm('删除这个词条及其所有下级内容？'))return;let ids=new Set([n.id,...descendants(n.id).map(x=>x.id)]);state.nodes=state.nodes.filter(x=>!ids.has(x.id));state.selected=state.nodes.find(x=>x.parent===n.parent)?.id||n.parent||state.nodes[0]?.id||null;save();render()}
+function makeCard(n,activeId){let card=document.createElement('div');card.className='nodecard'+(state.selected===n.id?' selected':'')+(activeId&&activeId!==n.id?' dimmed':'');card.dataset.id=n.id;let top=document.createElement('div');top.className='node-top';let input=document.createElement('textarea');input.className='nodeinput';input.rows=1;input.value=n.text;input.setAttribute('aria-label','词条内容');input.addEventListener('input',()=>{n.text=input.value;autoHeight(input);save();syncDetailsTitle(n)});input.addEventListener('click',e=>{e.stopPropagation();selectNode(n.id,true)});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();add(n.parent,n)}else if(e.key==='Tab'){e.preventDefault();e.shiftKey?outdent(n):indent(n);save();render();focusSelected()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){let list=filteredKids(n.parent),i=list.findIndex(x=>x.id===n.id),next=list[i+(e.key==='ArrowDown'?1:-1)];if(next){e.preventDefault();selectNode(next.id,true)}}});autoHeight(input);let handle=document.createElement('span');handle.className='draghandle';handle.textContent='⠿';handle.title='拖动排序';handle.draggable=true;handle.addEventListener('dragstart',e=>{e.stopPropagation();e.dataTransfer.setData('text/plain',n.id);e.dataTransfer.effectAllowed='move';card.classList.add('dragging')});handle.addEventListener('dragend',()=>{card.classList.remove('dragging');document.querySelectorAll('.drop-before,.drop-after').forEach(x=>x.classList.remove('drop-before','drop-after'))});top.appendChild(handle);let tg=tagInfo(n.tag),dot=document.createElement('span');dot.className='tagdot';dot.style.background=tg.color;dot.title=tg.label;top.appendChild(dot);top.appendChild(input);card.appendChild(top);autoHeight(input);
+if(n.body){let preview=document.createElement('div');preview.className='node-preview';preview.textContent=n.body;card.appendChild(preview)}
+let actions=document.createElement('div');actions.className='node-actions';[['delete','×']].forEach(([act,label])=>{let b=document.createElement('button');b.type='button';b.textContent=label;b.title=label;b.onclick=e=>{e.stopPropagation();if(act==='delete')remove(n)};actions.appendChild(b)});card.appendChild(actions);
+card.addEventListener('click',()=>selectNode(n.id,true));
+card.addEventListener('dragover',e=>{if(!e.dataTransfer.types.includes('text/plain'))return;e.preventDefault();e.dataTransfer.dropEffect='move';let r=card.getBoundingClientRect(),after=e.clientY>r.top+r.height/2;card.classList.toggle('drop-after',after);card.classList.toggle('drop-before',!after)});
+card.addEventListener('dragleave',e=>{if(!card.contains(e.relatedTarget))card.classList.remove('drop-before','drop-after')});
+card.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();card.classList.remove('drop-before','drop-after');let id=e.dataTransfer.getData('text/plain'),drag=state.nodes.find(x=>x.id===id);if(!drag||drag.id===n.id||descendants(drag.id).some(x=>x.id===n.id))return;let after=e.clientY>card.getBoundingClientRect().top+card.getBoundingClientRect().height/2;let moving=[drag,...descendants(drag.id)],movingSet=new Set(moving);let targetDesc=[n,...descendants(n.id)],targetSet=new Set(targetDesc);state.nodes=state.nodes.filter(x=>!movingSet.has(x));drag.parent=n.parent;let targetStart=state.nodes.findIndex(x=>x.id===n.id),insertAt=after?Math.max(...state.nodes.map((x,i)=>targetSet.has(x)?i:-1))+1:targetStart;state.nodes.splice(insertAt,0,...moving);treeCache=null;state.selected=drag.id;state.focusPath=getPath(drag.id);save();render()});return card}
+function autoHeight(el){el.style.height='auto';el.style.height=Math.max(26,el.scrollHeight)+'px'}
+function selectNode(id,rerender=true){
+ let n=state.nodes.find(x=>x.id===id);if(!n)return;
+ let active=document.activeElement, editing=active&&active.classList&&active.classList.contains('nodeinput')&&active.closest('.nodecard')?.dataset.id===id;
+ let start=editing?active.selectionStart:null,end=editing?active.selectionEnd:null;
+ let path=getPath(id);
+ state.selected=id;
+ let same=Array.isArray(state.focusPath)&&state.focusPath.length===path.length&&state.focusPath.every((v,i)=>v===path[i]);
+ state.focusPath=same?[]:path;
+ state.focusParent=null;
+ if(rerender){render();if(editing)setTimeout(()=>{let next=document.querySelector(`[data-id="${id}"] .nodeinput`);if(next){next.focus();try{next.setSelectionRange(start,end)}catch(e){}}},0)}
+ else{renderDetails();updateColumnSelection()}
+}
+function updateColumnSelection(){document.querySelectorAll('.column').forEach(col=>{let depth=Number(col.dataset.depth||0);col.querySelectorAll('.nodecard').forEach(c=>{let focus=state.focusPath&&state.focusPath[depth],isAncestor=!!(state.focusPath&&state.focusPath.length>depth&&state.focusPath[depth]===c.dataset.id&&c.dataset.id!==state.selected);c.classList.toggle('selected',c.dataset.id===state.selected);c.classList.toggle('dimmed',!!focus&&focus!==c.dataset.id);c.classList.toggle('focus-child',!!focus&&focus===c.dataset.id&&c.dataset.id===state.selected);c.classList.toggle('focus-ancestor',isAncestor)})})}
+
+function render(){
+ $('#projectTitle').value=state.title;
+ let host=$('#columns');host.innerHTML='';
+ let maxDepth=state.nodes.reduce((m,n)=>Math.max(m,depthOf(n)),0);
+ let visibleParents=null;
+ for(let depth=0;depth<=maxDepth;depth++){
+   let items;
+   if(depth===0){items=kids(null).slice();}
+   else {
+     let chosenParent=state.focusPath?.[depth-1];
+     let parentIds=chosenParent?[chosenParent]:(visibleParents||[]);
+     items=parentIds.flatMap(parentId=>kids(parentId));
+   }
+   items=items.filter(n=>state.filter==='all'||n.tag===state.filter);
+   let col=document.createElement('div');col.className='column'+(depth===0?' root-column':'');col.dataset.depth=depth;
+   let head=document.createElement('div');head.className='colhead';
+   let title=document.createElement('span');title.textContent=depth===0?'第一层 · 主线':`第 ${depth+1} 层`;
+   let count=document.createElement('span');count.className='column-count';count.textContent=`${items.length} 项`;title.appendChild(count);
+   let plus=document.createElement('button');plus.textContent='＋ 新建';plus.onclick=()=>{
+     if(depth===0){add();return;}
+     let chosenParent=state.focusPath?.[depth-1];
+     let parent=chosenParent||(visibleParents&&visibleParents[0]);
+     if(!parent){alert('请先创建或选中上一层的词条，再添加它的子级。');return;}
+     add(parent);
+   };
+   head.append(title,plus);col.appendChild(head);
+   let list=document.createElement('div');list.className='colitems';
+   items.forEach(n=>list.appendChild(makeCard(n,state.focusPath?.[depth]||null)));
+   if(!items.length){let note=document.createElement('div');note.className='column-empty';note.textContent='暂无词条';list.appendChild(note);}
+   col.appendChild(list);host.appendChild(col);
+   visibleParents=items.map(n=>n.id);
+ }
+ renderDetails();updateColumnSelection();
+ // Textareas must be measured only after their columns are attached to the live document.
+ host.querySelectorAll('.nodeinput').forEach(autoHeight);
+}
+$('#columnsWrap').addEventListener('click',e=>{if(e.target.id==='columnsWrap'||e.target.id==='columns'||e.target.classList.contains('column')||e.target.classList.contains('colitems')){if((state.focusPath&&state.focusPath.length)||state.selected!==null){state.focusPath=[];state.focusParent=null;state.selected=null;render()}}});
+function syncDetailsTitle(n){let el=$('#detailTitle');if(el&&state.selected===n.id&&document.activeElement!==el)el.value=n.text}
+function renderDetails(){let n=state.nodes.find(x=>x.id===state.selected),box=$('#details');if(!n){box.innerHTML='<div class="empty">选择一个词条，在这里补充更详细的情节、动作、对白或备注。</div>';return}box.innerHTML=`<label>词条</label><input id="detailTitle"><div id="parentAssignment"></div><label>内容类型 / 颜色标签</label><div class="tagrow"><select id="detailTag"><option value="synopsis">红色 · 梗概</option><option value="outline">黄色 · 大纲</option><option value="prose">蓝色 · 正文</option><option value="pending">灰色 · 待定</option></select><button id="addTag" type="button">＋自定义</button></div><label>详细内容</label><textarea id="detailBody" placeholder="在这里自由补充细节……"></textarea><div class="muted" style="margin-top:9px">可调整当前词条的上级归属；标签独立于层级。</div>`;$('#detailTitle').value=n.text;
+let currentDepth=depthOf(n);if(currentDepth>0){let wrap=$('#parentAssignment');wrap.innerHTML='<label>所属上级</label><select id="detailParent"></select>';let sel=$('#detailParent');let forbidden=new Set([n.id,...descendants(n.id).map(d=>d.id)]);let validParents=state.nodes.filter(x=>depthOf(x)===currentDepth-1&&!forbidden.has(x.id));validParents.forEach(p=>{let opt=document.createElement('option');opt.value=p.id;opt.textContent=p.text;sel.appendChild(opt)});sel.value=n.parent||'';sel.onchange=()=>{let newParent=sel.value;if(!newParent||newParent===n.parent)return;let block=[n,...descendants(n.id)],moving=new Set(block);state.nodes=state.nodes.filter(x=>!moving.has(x));n.parent=newParent;let parent=state.nodes.find(x=>x.id===newParent);if(!parent){state.nodes.push(...block)}else{let parentTree=new Set([parent.id,...descendants(parent.id).map(x=>x.id)]),last=-1;state.nodes.forEach((x,i)=>{if(parentTree.has(x.id))last=i});state.nodes.splice(last+1,0,...block)}treeCache=null;state.selected=n.id;state.focusPath=getPath(n.id);save();render()}}else{$('#parentAssignment').innerHTML='<div class="muted" style="margin:5px 0 12px">这是第一层词条，没有上级节点。</div>';}Object.entries(customTags).forEach(([id,t])=>{let o=document.createElement('option');o.value=id;o.textContent=t.label+' · 自定义';$('#detailTag').appendChild(o)});$('#detailTag').value=(TAGS[n.tag]||customTags[n.tag])?n.tag:'pending';$('#detailBody').value=n.body||'';$('#detailTag').onchange=e=>{n.tag=e.target.value;save();render()};$('#addTag').onclick=()=>{let label=prompt('自定义标签名称');if(!label)return;let color=prompt('标签颜色（输入十六进制颜色，例如 #8b5cf6）','#8b5cf6');if(!color||!/^#[0-9a-fA-F]{6}$/.test(color)){alert('颜色格式应为 #RRGGBB');return}let id='custom_'+Date.now();customTags[id]={label,color};n.tag=id;save();render()};$('#detailTitle').oninput=e=>{n.text=e.target.value;let inp=document.querySelector(`[data-id="${n.id}"] .nodeinput`);if(inp){inp.value=n.text;autoHeight(inp)}save()};$('#detailBody').oninput=e=>{n.body=e.target.value;let card=document.querySelector(`[data-id="${n.id}"] .node-preview`);if(n.body&&!card){render();return}if(card)card.textContent=n.body;save()}}
+$('#filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.filter=b.dataset.filter;$('#filters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render()});$('#projectTitle').oninput=e=>{state.title=e.target.value;save()};$('#addRoot').onclick=()=>add();$('#export').onclick=()=>{let blob=new Blob([JSON.stringify({...state,customTags},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(state.title||'故事大纲')+'.json';a.click();URL.revokeObjectURL(a.href)};$('#import').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!Array.isArray(v.nodes))throw Error();state={...state,...v};customTags=v.customTags||{};state.nodes.forEach(n=>{if(!n.tag)n.tag='pending';if(n.parent===undefined)n.parent=null});save();render()}catch(err){alert('文件格式不正确')} };r.readAsText(f);e.target.value=''};
+load();render();
 </script></body></html>
