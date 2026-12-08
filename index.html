@@ -60,5 +60,5 @@ let addChild=document.createElement('button');addChild.textContent='＋ 添加�
 $('#newRoot').onclick=()=>add(null);$('#export').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(nodes,null,2)],{type:'application/json'}));a.href=u;a.download='story-tree-backup.json';a.click();URL.revokeObjectURL(u)};
 $('#importBtn').onclick=()=>$('#importFile').click();$('#importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!Array.isArray(v))throw Error();nodes=v;selected=null;save();render()}catch{alert('JSON 文件格式不正确')}e.target.value=''};
 document.addEventListener('click',e=>{if(e.target===$('#workspace')){selected=null;render()}});
-try{nodes=JSON.parse(localStorage.getItem('story-tree-editor-data')||'[]')}catch{nodes=[]}render();
+try{nodes=JSON.parse(localStorage.getItem('story-tree-editor-data')||'[]');if(!Array.isArray(nodes))nodes=[]}catch(e){nodes=[]}try{render()}catch(err){console.error(err);const ws=$('#workspace');ws.innerHTML='<div style="padding:24px;color:#a33;font-size:13px">编辑器加载出错：'+String(err&&err.message||err).replace(/[&<>]/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[s]))+'。请把这段错误文字发给我。</div>'}
 </script></body></html>
