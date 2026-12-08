@@ -91,7 +91,33 @@ function flushSave(){
  try{localStorage.setItem(KEY,JSON.stringify(state));$('#saveStatus').textContent='已自动保存'}
  catch(e){$('#saveStatus').textContent='保存失败：请导出备份';console.error('保存失败',e)}
 }
+let undoStack=[],redoStack=[],historySnapshot='',historyLastChange=0,historyReady=false;
+function historyState(){return JSON.stringify(state)}
+function recordHistoryChange(){
+ if(!historyReady)return;
+ const current=historyState();
+ if(current===historySnapshot)return;
+ const now=Date.now();
+ if(!historyLastChange||now-historyLastChange>800){undoStack.push(historySnapshot);if(undoStack.length>100)undoStack.shift();redoStack=[];}
+ historySnapshot=current;historyLastChange=now;
+}
+function restoreHistory(snapshot){
+ if(!snapshot)return;
+ state=JSON.parse(snapshot);treeCache=null;
+ historySnapshot=historyState();historyLastChange=0;
+ if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
+ flushSave();render();
+}
+function undo(){if(!undoStack.length)return;redoStack.push(historyState());restoreHistory(undoStack.pop())}
+function redo(){if(!redoStack.length)return;undoStack.push(historyState());restoreHistory(redoStack.pop())}
+document.addEventListener('keydown',e=>{
+ if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+ const key=e.key.toLowerCase();
+ if(key==='z'){e.preventDefault();if(e.shiftKey)redo();else undo();}
+ else if(key==='y'){e.preventDefault();redo();}
+});
 function save(){
+ recordHistoryChange();
  // Data changes invalidate the structural cache; persistence is debounced to avoid
  // serializing a large story synchronously on every keystroke.
  treeCache=null;
@@ -142,7 +168,7 @@ function indent(n){
 function outdent(n){if(!n.parent)return;let p=state.nodes.find(x=>x.id===n.parent);if(p)n.parent=p.parent}
 function move(n,dir){let sib=kids(n.parent),i=sib.findIndex(x=>x.id===n.id),j=i+dir;if(j<0||j>=sib.length)return;let a=sib[i],b=sib[j],blockA=[a,...descendants(a.id)],blockB=[b,...descendants(b.id)],ordered=[];for(let x of state.nodes){if(x===a){ordered.push(...(dir<0?blockB:blockA),...(dir<0?blockA:blockB));continue}if(blockA.includes(x)||blockB.includes(x))continue;ordered.push(x)}state.nodes=ordered}
 function remove(n){if(!confirm('删除这个词条及其所有下级内容？'))return;let ids=new Set([n.id,...descendants(n.id).map(x=>x.id)]);state.nodes=state.nodes.filter(x=>!ids.has(x.id));state.selected=state.nodes.find(x=>x.parent===n.parent)?.id||n.parent||state.nodes[0]?.id||null;save();render()}
-function makeCard(n,activeId){let card=document.createElement('div');card.className='nodecard'+(state.selected===n.id?' selected':'')+(activeId&&activeId!==n.id?' dimmed':'');card.dataset.id=n.id;let top=document.createElement('div');top.className='node-top';let input=document.createElement('textarea');input.className='nodeinput';input.rows=1;input.value=n.text;input.setAttribute('aria-label','词条内容');input.addEventListener('input',()=>{n.text=input.value;autoHeight(input);save();syncDetailsTitle(n)});input.addEventListener('click',e=>{e.stopPropagation();selectNode(n.id,true)});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();add(n.parent,n)}else if(e.key==='Tab'){e.preventDefault();let changed=false;if(e.shiftKey){let oldParent=n.parent;outdent(n);changed=n.parent!==oldParent}else{changed=indent(n)}if(changed){save();render();focusSelected()}else{$('#saveStatus').textContent=e.shiftKey?'当前词条已经在最外层':'需要先有一个同级的前置词条，才能下沉到它的子级'}}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){let list=filteredKids(n.parent),i=list.findIndex(x=>x.id===n.id),next=list[i+(e.key==='ArrowDown'?1:-1)];if(next){e.preventDefault();selectNode(next.id,true)}}});autoHeight(input);let handle=document.createElement('span');handle.className='draghandle';handle.textContent='⠿';handle.title='拖动排序';handle.draggable=true;handle.addEventListener('dragstart',e=>{e.stopPropagation();e.dataTransfer.setData('text/plain',n.id);e.dataTransfer.effectAllowed='move';card.classList.add('dragging')});handle.addEventListener('dragend',()=>{card.classList.remove('dragging');document.querySelectorAll('.drop-before,.drop-after').forEach(x=>x.classList.remove('drop-before','drop-after'))});top.appendChild(handle);top.appendChild(input);card.appendChild(top);autoHeight(input);
+function makeCard(n,activeId){let card=document.createElement('div');card.className='nodecard'+(state.selected===n.id?' selected':'')+(activeId&&activeId!==n.id?' dimmed':'');card.dataset.id=n.id;let top=document.createElement('div');top.className='node-top';let input=document.createElement('textarea');input.className='nodeinput';input.rows=1;input.value=n.text;input.placeholder='输入词条内容…';input.setAttribute('aria-label','词条内容');input.addEventListener('input',()=>{n.text=input.value;autoHeight(input);save();syncDetailsTitle(n)});input.addEventListener('click',e=>{e.stopPropagation();selectNode(n.id,true)});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();add(n.parent,n)}else if(e.key==='Tab'){e.preventDefault();let changed=false;if(e.shiftKey){let oldParent=n.parent;outdent(n);changed=n.parent!==oldParent}else{changed=indent(n)}if(changed){save();render();focusSelected()}else{$('#saveStatus').textContent=e.shiftKey?'当前词条已经在最外层':'需要先有一个同级的前置词条，才能下沉到它的子级'}}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){let list=filteredKids(n.parent),i=list.findIndex(x=>x.id===n.id),next=list[i+(e.key==='ArrowDown'?1:-1)];if(next){e.preventDefault();selectNode(next.id,true)}}});autoHeight(input);let handle=document.createElement('span');handle.className='draghandle';handle.textContent='⠿';handle.title='拖动排序';handle.draggable=true;handle.addEventListener('dragstart',e=>{e.stopPropagation();e.dataTransfer.setData('text/plain',n.id);e.dataTransfer.effectAllowed='move';card.classList.add('dragging')});handle.addEventListener('dragend',()=>{card.classList.remove('dragging');document.querySelectorAll('.drop-before,.drop-after').forEach(x=>x.classList.remove('drop-before','drop-after'))});top.appendChild(handle);top.appendChild(input);card.appendChild(top);autoHeight(input);
 if(n.body){let preview=document.createElement('div');preview.className='node-preview';preview.textContent=n.body;card.appendChild(preview)}
 let actions=document.createElement('div');actions.className='node-actions';[['delete','×']].forEach(([act,label])=>{let b=document.createElement('button');b.type='button';b.textContent=label;b.title=label;b.onclick=e=>{e.stopPropagation();if(act==='delete')remove(n)};actions.appendChild(b)});card.appendChild(actions);
 card.addEventListener('click',()=>selectNode(n.id,true));
@@ -230,8 +256,8 @@ function render(){
 }
 $('#columnsWrap').addEventListener('click',e=>{if(e.target.id==='columnsWrap'||e.target.id==='columns'||e.target.classList.contains('column')||e.target.classList.contains('colitems')){if((state.focusPath&&state.focusPath.length)||state.selected!==null){state.focusPath=[];state.focusParent=null;state.selected=null;render()}}});
 function syncDetailsTitle(n){let el=$('#detailTitle');if(el&&state.selected===n.id&&document.activeElement!==el)el.value=n.text}
-function renderDetails(){let n=state.nodes.find(x=>x.id===state.selected),box=$('#details');if(!n){box.innerHTML='<div class="empty">选择一个词条，在这里补充更详细的情节、动作、对白或备注。</div>';return}box.innerHTML=`<label>词条</label><input id="detailTitle"><div id="parentAssignment"></div><label>详细内容</label><textarea id="detailBody" placeholder="在这里自由补充细节……"></textarea><div class="muted" style="margin-top:9px">可调整当前词条的上级归属。</div>` ;$('#detailTitle').value=n.text;
+function renderDetails(){let n=state.nodes.find(x=>x.id===state.selected),box=$('#details');if(!n){box.innerHTML='<div class="empty">选择一个词条，在这里补充更详细的情节、动作、对白或备注。</div>';return}box.innerHTML=`<label>词条</label><input id="detailTitle" placeholder="输入词条标题…"><div id="parentAssignment"></div><label>详细内容</label><textarea id="detailBody" placeholder="在这里自由补充细节……"></textarea><div class="muted" style="margin-top:9px">可调整当前词条的上级归属。</div>` ;$('#detailTitle').value=n.text;
 let currentDepth=depthOf(n);if(currentDepth>0){let wrap=$('#parentAssignment');wrap.innerHTML='<label>所属上级</label><select id="detailParent"></select>';let sel=$('#detailParent');let forbidden=new Set([n.id,...descendants(n.id).map(d=>d.id)]);let validParents=state.nodes.filter(x=>depthOf(x)===currentDepth-1&&!forbidden.has(x.id));validParents.forEach(p=>{let opt=document.createElement('option');opt.value=p.id;opt.textContent=p.text;sel.appendChild(opt)});sel.value=n.parent||'';sel.onchange=()=>{let newParent=sel.value;if(!newParent||newParent===n.parent)return;let block=[n,...descendants(n.id)],moving=new Set(block);state.nodes=state.nodes.filter(x=>!moving.has(x));n.parent=newParent;let parent=state.nodes.find(x=>x.id===newParent);if(!parent){state.nodes.push(...block)}else{let parentTree=new Set([parent.id,...descendants(parent.id).map(x=>x.id)]),last=-1;state.nodes.forEach((x,i)=>{if(parentTree.has(x.id))last=i});state.nodes.splice(last+1,0,...block)}treeCache=null;state.selected=n.id;state.focusPath=getPath(n.id);save();render()}}else{$('#parentAssignment').innerHTML='<div class="muted" style="margin:5px 0 12px">这是第一层词条，没有上级节点。</div>';}$('#detailBody').value=n.body||'';$('#detailTitle').oninput=e=>{n.text=e.target.value;let inp=document.querySelector(`[data-id="${n.id}"] .nodeinput`);if(inp){inp.value=n.text;autoHeight(inp)}save()};$('#detailBody').oninput=e=>{n.body=e.target.value;let card=document.querySelector(`[data-id="${n.id}"] .node-preview`);if(n.body&&!card){render();return}if(card)card.textContent=n.body;save()}}
 $('#projectTitle').oninput=e=>{state.title=e.target.value;save()};$('#addRoot').onclick=()=>add();$('#export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(state.title||'故事大纲')+'.json';a.click();URL.revokeObjectURL(a.href)};$('#import').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!Array.isArray(v.nodes))throw Error();state={...state,...v};state.nodes.forEach(n=>{if(n.parent===undefined)n.parent=null});save();render()}catch(err){alert('文件格式不正确')} };r.readAsText(f);e.target.value=''};
-load();render();
+load();render();historySnapshot=historyState();historyReady=true;
 </script></body></html>
