@@ -314,7 +314,7 @@ function render(){
    const anchorDepth=state.focusStartDepth;
    const anchorId=Number.isInteger(anchorDepth)?state.focusPath?.[anchorDepth]:null;
    if(anchorId&&depth>anchorDepth){
-     items=items.filter(n=>n.parent==null||n.id!==anchorId&&getPath(n.id).includes(anchorId));
+     items=items.filter(n=>n.parent!=null&&n.id!==anchorId&&getPath(n.id).includes(anchorId));
    }
    // 标签功能已移除，显示该层全部词条。
    let col=document.createElement('div');const isCollapsed=!!(state.collapsedColumns&&state.collapsedColumns[depth]);col.className='column'+(depth===0?' root-column':'')+(isCollapsed?' collapsed':'');col.dataset.depth=depth;const defaultWidth=depth===0?310:270;const savedWidth=Number(state.columnWidths&&state.columnWidths[depth]);const colWidth=isCollapsed?64:(savedWidth>=180&&savedWidth<=700?savedWidth:defaultWidth);col.style.width=colWidth+'px';col.style.flexBasis=colWidth+'px';
