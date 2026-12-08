@@ -197,7 +197,7 @@ function render(){
      let selected=selectedNode();
      let selectedDepth=selected?depthOf(selected):-1;
      // 保留当前选中节点之前各层的完整列表；只从选中节点的下一层开始收窄。
-     let chosenParent=depth>selectedDepth?state.focusPath?.[depth-1]:null;
+     let chosenParent=state.focusPath?.[depth-1]||null;
      let parentIds=chosenParent?[chosenParent]:(visibleParents||[]);
      items=parentIds.flatMap(parentId=>kids(parentId));
    }
