@@ -161,7 +161,7 @@ function selectNode(id,rerender=true){
  if(rerender){render();if(editing)setTimeout(()=>{let next=document.querySelector(`[data-id="${id}"] .nodeinput`);if(next){next.focus();try{next.setSelectionRange(start,end)}catch(e){}}},0)}
  else{renderDetails();updateColumnSelection()}
 }
-function updateColumnSelection(){document.querySelectorAll('.column').forEach(col=>{let depth=Number(col.dataset.depth||0);col.querySelectorAll('.nodecard').forEach(c=>{let focus=state.focusPath&&state.focusPath[depth],isAncestor=!!(state.focusPath&&state.focusPath.length>depth&&state.focusPath[depth]===c.dataset.id&&c.dataset.id!==state.selected);c.classList.toggle('selected',c.dataset.id===state.selected);c.classList.toggle('dimmed',!!focus&&focus!==c.dataset.id);c.classList.toggle('focus-child',!!focus&&focus===c.dataset.id&&c.dataset.id===state.selected);c.classList.toggle('focus-ancestor',isAncestor)})})}
+function updateColumnSelection(){let selected=selectedNode(),selectedDepth=selected?depthOf(selected):-1;document.querySelectorAll('.column').forEach(col=>{let depth=Number(col.dataset.depth||0);col.querySelectorAll('.nodecard').forEach(c=>{let focus=state.focusPath&&state.focusPath[depth],isAncestor=!!(state.focusPath&&state.focusPath.length>depth&&state.focusPath[depth]===c.dataset.id&&c.dataset.id!==state.selected);c.classList.toggle('selected',c.dataset.id===state.selected);c.classList.toggle('dimmed',depth>selectedDepth&&!!focus&&focus!==c.dataset.id);c.classList.toggle('focus-child',!!focus&&focus===c.dataset.id&&c.dataset.id===state.selected);c.classList.toggle('focus-ancestor',isAncestor)})})}
 
 let activeColumnDepth=0;
 document.addEventListener('focusin',e=>{let col=e.target.closest&&e.target.closest('.column');if(col)activeColumnDepth=Number(col.dataset.depth||0)});
@@ -215,7 +215,7 @@ function render(){
    };
    headActions.append(full,plus);head.append(title,headActions);col.appendChild(head);
    let list=document.createElement('div');list.className='colitems';
-   items.forEach(n=>list.appendChild(makeCard(n,state.focusPath?.[depth]||null)));
+   let selectedForRender=selectedNode(),selectedDepthForRender=selectedForRender?depthOf(selectedForRender):-1;items.forEach(n=>list.appendChild(makeCard(n,depth>selectedDepthForRender?(state.focusPath?.[depth]||null):null)));
    if(!items.length){let note=document.createElement('div');note.className='column-empty';note.textContent='暂无词条 · 点击此处新建';note.title='点击空白区域创建词条';note.style.cssText='min-height:320px;cursor:pointer';note.addEventListener('click',e=>{e.stopPropagation();if(depth===0){add(null,null,'');return;}let chosenParent=state.focusPath?.[depth-1];let parent=chosenParent||(visibleParents&&visibleParents[0]);if(parent)add(parent,null,'');});list.appendChild(note);}
    col.appendChild(list);host.appendChild(col);
    visibleParents=items.map(n=>n.id);
