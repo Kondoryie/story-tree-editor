@@ -261,7 +261,8 @@ function autoHeight(el){el.style.height='auto';el.style.height=Math.max(26,el.sc
 function selectNode(id,rerender=true){
  let n=state.nodes.find(x=>x.id===id);if(!n)return;
  let active=document.activeElement, editing=active&&active.classList&&active.classList.contains('nodeinput')&&active.closest('.nodecard')?.dataset.id===id;
- let wasEditing=!!editing;
+ let wasEditing=!!editing,caretOffset=null;
+ if(editing){let sel=window.getSelection();if(sel&&sel.rangeCount){let r=sel.getRangeAt(0),pre=r.cloneRange();pre.selectNodeContents(active);pre.setEnd(r.startContainer,r.startOffset);caretOffset=pre.toString().length}}
  let path=getPath(id);
  // 聚焦从用户开始选择的层级起生效；若仍在同一条已聚焦分支内向下选择，则保留原起点。
  let anchor=state.focusStartDepth;
@@ -270,7 +271,7 @@ function selectNode(id,rerender=true){
  state.selected=id;
  state.focusPath=path;
  state.focusParent=null;
- if(rerender){render();if(editing)setTimeout(()=>{let next=document.querySelector(`[data-id="${id}"] .nodeinput`);if(next){next.focus();if(wasEditing){let r=document.createRange();r.selectNodeContents(next);r.collapse(false);let sel=window.getSelection();sel.removeAllRanges();sel.addRange(r)}}},0)}
+ if(rerender){render();if(editing)setTimeout(()=>{let next=document.querySelector(`[data-id="${id}"] .nodeinput`);if(next){next.focus();if(wasEditing){let walker=document.createTreeWalker(next,NodeFilter.SHOW_TEXT),node,remaining=caretOffset??0,last=null,r=document.createRange();while((node=walker.nextNode())){last=node;if(remaining<=node.textContent.length){r.setStart(node,remaining);r.collapse(true);last=null;break}remaining-=node.textContent.length}if(last){r.setStart(last,last.textContent.length);r.collapse(true)}else if(!r.startContainer){r.selectNodeContents(next);r.collapse(false)}let sel=window.getSelection();sel.removeAllRanges();sel.addRange(r)}}},0)}
  else{renderDetails();updateColumnSelection()}
 }
 function updateColumnSelection(){const path=new Set(state.selected?getPath(state.selected):[]);document.querySelectorAll('.column').forEach(col=>{col.querySelectorAll('.nodecard').forEach(c=>{const selected=c.dataset.id===state.selected;c.classList.toggle('selected',selected);c.classList.toggle('dimmed',false);c.classList.toggle('focus-child',false);c.classList.toggle('focus-ancestor',!selected&&path.has(c.dataset.id))})})}
