@@ -25,7 +25,7 @@ window.addEventListener('unhandledrejection',e=>{
  box.textContent='操作未完成：'+String(e.reason||'发生未知错误')+'。请截图此提示，以便定位问题。';
 });
 
-let state={title:'未命名故事',focusPath:[],focusParent:null,nodes:[{id:'n1',parent:null,text:'我起床',body:'',open:true},{id:'n2',parent:null,text:'我吃了饭',body:'',tag:'synopsis',open:true},{id:'n3',parent:null,text:'我睡觉',body:'',open:true},{id:'n4',parent:'n2',text:'吃饭时发现了虫子',body:'',tag:'outline',open:true},{id:'n5',parent:'n4',text:'虫子出现在米饭里',body:'虫子已经被煮熟。',tag:'prose',open:true}] ,selected:'n2'};
+let state={title:'未命名故事',focusPath:[],focusStartDepth:null,focusParent:null,nodes:[{id:'n1',parent:null,text:'我起床',body:'',open:true},{id:'n2',parent:null,text:'我吃了饭',body:'',tag:'synopsis',open:true},{id:'n3',parent:null,text:'我睡觉',body:'',open:true},{id:'n4',parent:'n2',text:'吃饭时发现了虫子',body:'',tag:'outline',open:true},{id:'n5',parent:'n4',text:'虫子出现在米饭里',body:'虫子已经被煮熟。',tag:'prose',open:true}] ,selected:'n2'};
 
 let treeCache=null;
 function buildTreeCache(){
@@ -80,6 +80,7 @@ function load(){
   }
   state={...state,...v,nodes:clean};
   state.focusPath=Array.isArray(v.focusPath)?v.focusPath.filter(id=>ids.has(String(id))).map(String):[];
+  state.focusStartDepth=Number.isInteger(v.focusStartDepth)&&v.focusStartDepth>=0?v.focusStartDepth:null;
   state.selected=state.selected&&ids.has(String(state.selected))?String(state.selected):null;
   treeCache=null;
  }catch(e){console.warn('故事树数据读取失败，已使用空白初始状态',e)}
@@ -124,7 +125,7 @@ function depthOf(n){if(!n)return 0;return ensureTreeCache().depths.get(String(n.
 function selectedNode(){return state.nodes.find(n=>n.id===state.selected)||null}
 function filteredKids(parent){return kids(parent)}
 function insertAfterSubtree(node,newNode){let ds=new Set([node.id,...descendants(node.id).map(x=>x.id)]),i=state.nodes.findIndex(n=>n.id===node.id);while(i+1<state.nodes.length&&ds.has(state.nodes[i+1].id))i++;state.nodes.splice(i+1,0,newNode)}
-function add(parent=null,after=null,text='新词条'){let n={id:uid(),parent,text,body:'',open:true};if(after)insertAfterSubtree(after,n);else if(parent){let p=state.nodes.find(x=>x.id===parent);if(p)insertAfterSubtree(p,n);else state.nodes.push(n)}else state.nodes.push(n);treeCache=null;state.selected=n.id;state.focusPath=getPath(n.id);state.focusParent=null;save();render();focusSelected()}
+function add(parent=null,after=null,text='新词条'){let n={id:uid(),parent,text,body:'',open:true};if(after)insertAfterSubtree(after,n);else if(parent){let p=state.nodes.find(x=>x.id===parent);if(p)insertAfterSubtree(p,n);else state.nodes.push(n)}else state.nodes.push(n);treeCache=null;let nextPath=getPath(n.id);if(state.focusStartDepth==null||!state.focusPath?.length||!nextPath.slice(0,state.focusStartDepth+1).every((id,i)=>id===state.focusPath[i]))state.focusStartDepth=depthOf(n);state.selected=n.id;state.focusPath=nextPath;state.focusParent=null;save();render();focusSelected()}
 function focusSelected(){setTimeout(()=>{let el=document.querySelector(`[data-id="${state.selected}"] .nodeinput`);if(el){el.focus();el.select()}},30)}
 function setParent(node,newParent){if(newParent===node.id||descendants(node.id).some(x=>x.id===newParent))return false;node.parent=newParent;return true}
 function indent(n){
@@ -154,8 +155,11 @@ function selectNode(id,rerender=true){
  let active=document.activeElement, editing=active&&active.classList&&active.classList.contains('nodeinput')&&active.closest('.nodecard')?.dataset.id===id;
  let start=editing?active.selectionStart:null,end=editing?active.selectionEnd:null;
  let path=getPath(id);
+ // 聚焦从用户开始选择的层级起生效；若仍在同一条已聚焦分支内向下选择，则保留原起点。
+ let anchor=state.focusStartDepth;
+ let keepAnchor=Number.isInteger(anchor)&&anchor>=0&&path.length>anchor&&state.focusPath?.length>anchor&&path.slice(0,anchor+1).every((v,i)=>v===state.focusPath[i]);
+ state.focusStartDepth=keepAnchor?anchor:Math.max(0,path.length-1);
  state.selected=id;
- // 保持当前选中节点的完整路径；同层兄弟项始终保留，不因重复点击而清空父级约束。
  state.focusPath=path;
  state.focusParent=null;
  if(rerender){render();if(editing)setTimeout(()=>{let next=document.querySelector(`[data-id="${id}"] .nodeinput`);if(next){next.focus();try{next.setSelectionRange(start,end)}catch(e){}}},0)}
@@ -197,7 +201,7 @@ function render(){
      let selected=selectedNode();
      let selectedDepth=selected?depthOf(selected):-1;
      // 保留当前选中节点之前各层的完整列表；只从选中节点的下一层开始收窄。
-     let chosenParent=state.focusPath?.[depth-1]||null;
+     let chosenParent=depth>(state.focusStartDepth??-1)?(state.focusPath?.[depth-1]||null):null;
      let parentIds=chosenParent?[chosenParent]:(visibleParents||[]);
      items=parentIds.flatMap(parentId=>kids(parentId));
    }
