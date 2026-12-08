@@ -155,8 +155,8 @@ function selectNode(id,rerender=true){
  let start=editing?active.selectionStart:null,end=editing?active.selectionEnd:null;
  let path=getPath(id);
  state.selected=id;
- let same=Array.isArray(state.focusPath)&&state.focusPath.length===path.length&&state.focusPath.every((v,i)=>v===path[i]);
- state.focusPath=same?[]:path;
+ // 保持当前选中节点的完整路径；同层兄弟项始终保留，不因重复点击而清空父级约束。
+ state.focusPath=path;
  state.focusParent=null;
  if(rerender){render();if(editing)setTimeout(()=>{let next=document.querySelector(`[data-id="${id}"] .nodeinput`);if(next){next.focus();try{next.setSelectionRange(start,end)}catch(e){}}},0)}
  else{renderDetails();updateColumnSelection()}
