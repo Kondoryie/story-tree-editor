@@ -30,7 +30,7 @@ textarea{resize:vertical;min-height:110px;line-height:1.55}
 <main><section class="workspace" id="workspace"></section><aside><h3>词条详情</h3><div id="details" class="hint">选择一个词条以编辑内容。</div></aside></main>
 <script>
 const colors={梗概:'#e45b5b',大纲:'#e4bd42',正文:'#4c8bd9',待定:'#aaa'};
-let nodes=[],selected=null,dragId=null;\nlet columnNames=JSON.parse(localStorage.getItem('story-tree-editor-column-names')||'{}');\nconst defaultColumnNames=['主线 / 梗概','下一级','细化内容','正文'];
+let nodes=[],selected=null,dragId=null;\nlet columnNames={};\ntry{columnNames=JSON.parse(localStorage.getItem('story-tree-editor-column-names')||'{}');if(!columnNames||typeof columnNames!=='object'||Array.isArray(columnNames))columnNames={}}catch(e){columnNames={}}\nconst defaultColumnNames=['主线 / 梗概','下一级','细化内容','正文'];
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,10);
 function save(){localStorage.setItem('story-tree-editor-data',JSON.stringify(nodes))}
