@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>故事树编辑器</title>
+<style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#252525;background:#fafafa}
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column}
+header{height:54px;flex:none;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid #e5e5e5;background:#fff}
+header strong{font-size:15px;font-weight:650;margin-right:auto}
+button{font:inherit;border:1px solid #ddd;background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;color:#444}button:hover{background:#f2f2f2}
+main{display:flex;min-height:0;flex:1}.workspace{display:flex;overflow:auto;flex:1;padding:18px 0 24px}
+.column{flex:0 0 280px;min-width:240px;padding:0 14px;border-right:1px solid #e5e5e5}
+.colhead{font-size:11px;color:#999;letter-spacing:.04em;margin:0 0 14px 4px}
+.node{display:flex;align-items:flex-start;gap:7px;padding:5px 6px;margin:1px 0;border-radius:5px;cursor:pointer;min-height:29px;position:relative}
+.node:hover{background:#f0f0f0}.node.selected{background:#e9eef8;color:#182d50}.node.path{background:#f0f3f8}.node.dim{opacity:.3}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;margin-top:7px}.node-text{font-size:13px;line-height:19px;white-space:pre-wrap;overflow-wrap:anywhere;flex:1;min-width:0}
+.drag{color:#bbb;cursor:grab;opacity:0;font-size:13px}.node:hover .drag{opacity:1}.del{opacity:0;border:0;padding:0 3px;background:transparent;color:#999}.node:hover .del{opacity:1}
+.add{margin:7px 0 0 4px;color:#999;border:0;background:transparent;font-size:12px}
+aside{width:310px;border-left:1px solid #e5e5e5;background:#fff;padding:18px;overflow:auto;flex:none}
+aside h3{font-size:14px;margin:0 0 18px}label{display:block;font-size:12px;color:#777;margin:13px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:13px;border:1px solid #ddd;border-radius:5px;padding:8px;background:#fff;color:#222}
+textarea{resize:vertical;min-height:110px;line-height:1.55}
+.hint{font-size:12px;color:#aaa;line-height:1.6}
+.toolbar{display:flex;gap:6px}input[type=file]{display:none}
+@media(max-width:760px){aside{width:260px}.column{flex-basis:240px}}
+</style></head>
+<body>
+<header><strong>故事树编辑器</strong><button id="newRoot">＋ 主线</button><button id="export">导出 JSON</button><button id="importBtn">导入 JSON</button><input id="importFile" type="file" accept=".json,application/json"></header>
+<main><section class="workspace" id="workspace"></section><aside><h3>词条详情</h3><div id="details" class="hint">选择一个词条以编辑内容。</div></aside></main>
+<script>
+const colors={梗概:'#e45b5b',大纲:'#e4bd42',正文:'#4c8bd9',待定:'#aaa'};
+let nodes=[],selected=null,dragId=null;
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,10);
+function save(){localStorage.setItem('story-tree-editor-data',JSON.stringify(nodes))}
+function get(id){return nodes.find(n=>n.id===id)}
+function children(pid){return nodes.filter(n=>n.parent===pid)}
+function path(id){let a=[];while(id){let n=get(id);if(!n)break;a.unshift(n.id);id=n.parent}return a}
+function add(parent=null){let n={id:uid(),parent,title:'新词条',tag:'梗概',body:''};nodes.push(n);selected=n.id;save();render();let el=document.querySelector('[data-id="'+n.id+'"] .node-text');if(el)editInline(n,el)}
+function remove(id){if(!confirm('删除这个词条及其全部子级？'))return;let gone=new Set([id]);let changed=true;while(changed){changed=false;nodes.forEach(n=>{if(gone.has(n.parent)&&!gone.has(n.id)){gone.add(n.id);changed=true}})}nodes=nodes.filter(n=>!gone.has(n.id));if(gone.has(selected))selected=null;save();render()}
+function editInline(n,el){el.contentEditable='true';el.focus();const range=document.createRange();range.selectNodeContents(el);range.collapse(false);getSelection().removeAllRanges();getSelection().addRange(range);function done(){el.contentEditable='false';n.title=el.innerText.trim()||'未命名';save();render()}el.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();done();add(n.parent)}if(e.key==='Escape'){el.innerText=n.title;el.contentEditable='false'}};el.onblur=done}
+function render(){const root=children(null),ws=$('#workspace');ws.innerHTML='';let levels=[root],activePath=selected?path(selected):[];
+if(selected){let cur=get(selected);while(cur){levels.unshift(children(cur.id));cur=cur.parent?get(cur.parent):null}levels.shift();levels.unshift(root)}
+levels.forEach((list,i)=>{if(!list.length&&i>0)return;let col=document.createElement('div');col.className='column';let h=document.createElement('div');h.className='colhead';h.textContent=['主线 / 梗概','下一级','细化内容','正文'][Math.min(i,3)];col.append(h);
+list.forEach(n=>{let row=document.createElement('div');row.className='node'+(n.id===selected?' selected':activePath.includes(n.id)&&n.id!==selected?' path':'')+(selected&&!activePath.includes(n.id)?' dim':'');row.dataset.id=n.id;row.draggable=true;
+let handle=document.createElement('span');handle.className='drag';handle.textContent='⠿';let dot=document.createElement('i');dot.className='dot';dot.style.background=colors[n.tag]||'#aaa';let txt=document.createElement('span');txt.className='node-text';txt.textContent=n.title;let del=document.createElement('button');del.className='del';del.textContent='×';del.title='删除';del.onclick=e=>{e.stopPropagation();remove(n.id)};
+row.append(handle,dot,txt,del);row.onclick=()=>{if(selected===n.id){selected=null;render()}else{selected=n.id;render()}};txt.ondblclick=e=>{e.stopPropagation();editInline(n,txt)};
+row.addEventListener('dragstart',e=>{dragId=n.id;e.dataTransfer.setData('text/plain',n.id)});row.addEventListener('dragover',e=>e.preventDefault());row.addEventListener('drop',e=>{e.preventDefault();let moving=get(dragId);if(!moving||moving.id===n.id||path(n.id).includes(moving.id))return;moving.parent=n.parent;let from=nodes.indexOf(moving),to=nodes.indexOf(n);nodes.splice(from,1);nodes.splice(to,0,moving);save();render()});
+col.append(row)});
+let b=document.createElement('button');b.className='add';b.textContent='＋ 添加词条';b.onclick=()=>add(list.length?list[0].parent:(selected||null));col.append(b);ws.append(col)});
+renderDetails()}
+function renderDetails(){let box=$('#details'),n=get(selected);if(!n){box.className='hint';box.textContent='选择一个词条以编辑内容。';return}box.className='';box.innerHTML='';
+function field(label,el){let l=document.createElement('label');l.textContent=label;box.append(l,el)}
+let title=document.createElement('input');title.value=n.title;title.oninput=()=>{n.title=title.value;save();let el=document.querySelector('[data-id="'+n.id+'"] .node-text');if(el)el.textContent=n.title};field('词条名称',title);
+let tag=document.createElement('select');Object.keys(colors).forEach(k=>{let o=document.createElement('option');o.value=k;o.textContent=k;tag.append(o)});tag.value=n.tag;tag.onchange=()=>{n.tag=tag.value;save();render()};field('标签',tag);
+let parent=document.createElement('select');let none=document.createElement('option');none.value='';none.textContent='无（顶层）';parent.append(none);nodes.filter(x=>x.id!==n.id&&!path(x.id).includes(n.id)).forEach(x=>{let o=document.createElement('option');o.value=x.id;o.textContent=x.title;parent.append(o)});parent.value=n.parent||'';parent.onchange=()=>{n.parent=parent.value||null;save();render()};field('所属上级',parent);
+let body=document.createElement('textarea');body.value=n.body||'';body.placeholder='在这里写详细正文、场景内容或备注…';body.oninput=()=>{n.body=body.value;save()};field('详细正文 / 备注',body);
+let addChild=document.createElement('button');addChild.textContent='＋ 添加子级';addChild.style.marginTop='14px';addChild.onclick=()=>add(n.id);box.append(addChild)}
+$('#newRoot').onclick=()=>add(null);$('#export').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(nodes,null,2)],{type:'application/json'}));a.href=u;a.download='story-tree-backup.json';a.click();URL.revokeObjectURL(u)};
+$('#importBtn').onclick=()=>$('#importFile').click();$('#importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let v=JSON.parse(await f.text());if(!Array.isArray(v))throw Error();nodes=v;selected=null;save();render()}catch{alert('JSON 文件格式不正确')}e.target.value=''};
+document.addEventListener('click',e=>{if(e.target===$('#workspace')){selected=null;render()}});
+try{nodes=JSON.parse(localStorage.getItem('story-tree-editor-data')||'[]')}catch{nodes=[]}render();
+</script></body></html>
