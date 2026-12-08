@@ -11,7 +11,7 @@ header strong{font-size:15px;font-weight:650;margin-right:auto}
 button{font:inherit;border:1px solid #ddd;background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;color:#444}button:hover{background:#f2f2f2}
 main{display:flex;min-height:0;flex:1}.workspace{display:flex;overflow:auto;flex:1;padding:18px 0 24px}
 .column{flex:0 0 280px;min-width:240px;padding:0 14px;border-right:1px solid #e5e5e5}
-.colhead{font-size:11px;color:#999;letter-spacing:.04em;margin:0 0 14px 4px}
+.colhead{font-size:11px;color:#999;letter-spacing:.04em;margin:0 0 14px 4px;cursor:text;min-height:16px}.colhead:hover{color:#555}.colhead input{font-size:11px;padding:2px 4px;max-width:220px}
 .node{display:flex;align-items:flex-start;gap:7px;padding:5px 6px;margin:1px 0;border-radius:5px;cursor:pointer;min-height:29px;position:relative}
 .node:hover{background:#f0f0f0}.node.selected{background:#e9eef8;color:#182d50}.node.path{background:#f0f3f8}.node.dim{opacity:.3}
 .dot{width:7px;height:7px;border-radius:50%;flex:none;margin-top:7px}.node-text{font-size:13px;line-height:19px;white-space:pre-wrap;overflow-wrap:anywhere;flex:1;min-width:0}
@@ -30,7 +30,7 @@ textarea{resize:vertical;min-height:110px;line-height:1.55}
 <main><section class="workspace" id="workspace"></section><aside><h3>词条详情</h3><div id="details" class="hint">选择一个词条以编辑内容。</div></aside></main>
 <script>
 const colors={梗概:'#e45b5b',大纲:'#e4bd42',正文:'#4c8bd9',待定:'#aaa'};
-let nodes=[],selected=null,dragId=null;
+let nodes=[],selected=null,dragId=null;\nlet columnNames=JSON.parse(localStorage.getItem('story-tree-editor-column-names')||'{}');\nconst defaultColumnNames=['主线 / 梗概','下一级','细化内容','正文'];
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,10);
 function save(){localStorage.setItem('story-tree-editor-data',JSON.stringify(nodes))}
@@ -42,7 +42,7 @@ function remove(id){if(!confirm('删除这个词条及其全部子级？'))retur
 function editInline(n,el){el.contentEditable='true';el.focus();const range=document.createRange();range.selectNodeContents(el);range.collapse(false);getSelection().removeAllRanges();getSelection().addRange(range);function done(){el.contentEditable='false';n.title=el.innerText.trim()||'未命名';save();render()}el.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();done();add(n.parent)}if(e.key==='Escape'){el.innerText=n.title;el.contentEditable='false'}};el.onblur=done}
 function render(){const root=children(null),ws=$('#workspace');ws.innerHTML='';let levels=[root],activePath=selected?path(selected):[];
 if(selected){let cur=get(selected);while(cur){levels.unshift(children(cur.id));cur=cur.parent?get(cur.parent):null}levels.shift();levels.unshift(root)}
-levels.forEach((list,i)=>{if(!list.length&&i>0)return;let col=document.createElement('div');col.className='column';let h=document.createElement('div');h.className='colhead';h.textContent=['主线 / 梗概','下一级','细化内容','正文'][Math.min(i,3)];col.append(h);
+levels.forEach((list,i)=>{if(!list.length&&i>0)return;let col=document.createElement('div');col.className='column';let h=document.createElement('div');h.className='colhead';h.textContent=columnNames[i]||defaultColumnNames[i]||('第'+(i+1)+'层');h.title='双击修改这一列的名称';h.ondblclick=e=>{e.stopPropagation();const old=columnNames[i]||defaultColumnNames[i]||('第'+(i+1)+'层');const input=document.createElement('input');input.value=old;h.textContent='';h.append(input);input.focus();input.select();const finish=()=>{const value=input.value.trim();if(value){columnNames[i]=value;localStorage.setItem('story-tree-editor-column-names',JSON.stringify(columnNames))}render()};input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();finish()}if(ev.key==='Escape')render()};input.onblur=finish};col.append(h);
 list.forEach(n=>{let row=document.createElement('div');row.className='node'+(n.id===selected?' selected':activePath.includes(n.id)&&n.id!==selected?' path':'')+(selected&&!activePath.includes(n.id)?' dim':'');row.dataset.id=n.id;row.draggable=true;
 let handle=document.createElement('span');handle.className='drag';handle.textContent='⠿';let dot=document.createElement('i');dot.className='dot';dot.style.background=colors[n.tag]||'#aaa';let txt=document.createElement('span');txt.className='node-text';txt.textContent=n.title;let del=document.createElement('button');del.className='del';del.textContent='×';del.title='删除';del.onclick=e=>{e.stopPropagation();remove(n.id)};
 row.append(handle,dot,txt,del);row.onclick=()=>{if(selected===n.id){selected=null;render()}else{selected=n.id;render()}};txt.ondblclick=e=>{e.stopPropagation();editInline(n,txt)};
