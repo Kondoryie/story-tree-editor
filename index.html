@@ -124,7 +124,7 @@ function depthOf(n){if(!n)return 0;return ensureTreeCache().depths.get(String(n.
 function selectedNode(){return state.nodes.find(n=>n.id===state.selected)||null}
 function filteredKids(parent){let arr=kids(parent);return state.filter==='all'?arr:arr.filter(n=>n.tag===state.filter)}
 function insertAfterSubtree(node,newNode){let ds=new Set([node.id,...descendants(node.id).map(x=>x.id)]),i=state.nodes.findIndex(n=>n.id===node.id);while(i+1<state.nodes.length&&ds.has(state.nodes[i+1].id))i++;state.nodes.splice(i+1,0,newNode)}
-function add(parent=null,after=null){let n={id:uid(),parent,text:'新词条',body:'',tag:'pending',open:true};if(after)insertAfterSubtree(after,n);else if(parent){let p=state.nodes.find(x=>x.id===parent);if(p)insertAfterSubtree(p,n);else state.nodes.push(n)}else state.nodes.push(n);treeCache=null;state.selected=n.id;state.focusPath=getPath(n.id);state.focusParent=null;save();render();focusSelected()}
+function add(parent=null,after=null,text='新词条'){let n={id:uid(),parent,text,body:'',tag:'pending',open:true};if(after)insertAfterSubtree(after,n);else if(parent){let p=state.nodes.find(x=>x.id===parent);if(p)insertAfterSubtree(p,n);else state.nodes.push(n)}else state.nodes.push(n);treeCache=null;state.selected=n.id;state.focusPath=getPath(n.id);state.focusParent=null;save();render();focusSelected()}
 function focusSelected(){setTimeout(()=>{let el=document.querySelector(`[data-id="${state.selected}"] .nodeinput`);if(el){el.focus();el.select()}},30)}
 function setParent(node,newParent){if(newParent===node.id||descendants(node.id).some(x=>x.id===newParent))return false;node.parent=newParent;return true}
 function indent(n){let siblings=kids(n.parent),i=siblings.findIndex(x=>x.id===n.id);if(i<=0)return;let p=siblings[i-1];setParent(n,p.id)}
@@ -176,12 +176,12 @@ function render(){
      let chosenParent=state.focusPath?.[depth-1];
      let parent=chosenParent||(visibleParents&&visibleParents[0]);
      if(!parent){alert('请先创建或选中上一层的词条，再添加它的子级。');return;}
-     add(parent);
+     add(parent,null,'');
    };
    head.append(title,plus);col.appendChild(head);
    let list=document.createElement('div');list.className='colitems';
    items.forEach(n=>list.appendChild(makeCard(n,state.focusPath?.[depth]||null)));
-   if(!items.length){let note=document.createElement('div');note.className='column-empty';note.textContent='暂无词条';list.appendChild(note);}
+   if(!items.length){let note=document.createElement('div');note.className='column-empty';note.textContent='暂无词条 · 点击此处新建';note.title='点击空白区域创建词条';note.style.cssText='min-height:320px;cursor:pointer';note.addEventListener('click',e=>{e.stopPropagation();if(depth===0){add(null,null,'');return;}let chosenParent=state.focusPath?.[depth-1];let parent=chosenParent||(visibleParents&&visibleParents[0]);if(parent)add(parent,null,'');});list.appendChild(note);}
    col.appendChild(list);host.appendChild(col);
    visibleParents=items.map(n=>n.id);
  }
