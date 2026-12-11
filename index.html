@@ -497,7 +497,7 @@ $('#textImport').onclick=()=>{
  };
  area.focus();
 };
-$('#projectTitle').oninput=e=>{state.title=e.target.value;save()};$('#addRoot').onclick=()=>add();$('#export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(state.title||'故事大纲')+'.json';a.click();URL.revokeObjectURL(a.href)};$('#import').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!Array.isArray(v.nodes))throw Error();state={...state,...v};state.nodes.forEach(n=>{if(n.parent===undefined)n.parent=null});save();render()}catch(err){alert('文件格式不正确')} };r.readAsText(f);e.target.value=''};
+$('#projectTitle').oninput=e=>{state.title=e.target.value;save();renderProjectTabs()};$('#addRoot').onclick=()=>add();$('#export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(state.title||'故事大纲')+'.json';a.click();URL.revokeObjectURL(a.href)};$('#import').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!Array.isArray(v.nodes))throw Error();state={...state,...v};state.nodes.forEach(n=>{if(n.parent===undefined)n.parent=null});save();render()}catch(err){alert('文件格式不正确')} };r.readAsText(f);e.target.value=''};
 function renderProjectTabs(){
  const host=$('#projectTabs');if(!host)return;host.innerHTML='';
  projects.forEach(p=>{
