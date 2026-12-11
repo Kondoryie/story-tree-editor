@@ -486,7 +486,6 @@ function renderTreeView(){
  // 布局始终遵循真实父子关系；连线只显示父级所在层比子级浅的关系。
  const hasVisibleParent=n=>{if(n.parent==null)return false;const p=byId.get(String(n.parent));return !!p&&columnOf(p)<columnOf(n)};
  nodes.forEach(n=>{const key=n.parent==null?null:String(n.parent);if(key!==null&&byId.has(key)){if(!children.has(key))children.set(key,[]);children.get(key).push(n)}});
- const roots=nodes.filter(n=>n.parent==null||!byId.has(String(n.parent)));
  // 树形布局：每个分支先预留完整子树空间，再放置子节点。
  // state.nodes 中的顺序作为根节点及同级节点的排序依据；每个子树保持连续。
  const positions=new Map(),maxLevel=nodes.reduce((m,n)=>Math.max(m,columnOf(n)),0);
