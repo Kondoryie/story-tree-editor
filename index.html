@@ -498,8 +498,12 @@ function renderTreeView(){
  }
  roots.forEach(root=>{place(root,0);cursor+=18});
  nodes.forEach(n=>{if(!visited.has(String(n.id))){place(n,0);cursor+=18}});
+ // 同一显示列中的节点必须保持独立的纵向空间，避免无主根节点与其他分支节点重叠。
+ const nodesByColumn=new Map();
+ positions.forEach((pos,id)=>{if(!nodesByColumn.has(pos.x))nodesByColumn.set(pos.x,[]);nodesByColumn.get(pos.x).push({id,pos})});
+ nodesByColumn.forEach(group=>{group.sort((a,b)=>a.pos.y-b.pos.y);let previousY=-Infinity;group.forEach(item=>{if(item.pos.y<previousY+92)item.pos.y=previousY+92;previousY=item.pos.y})});
  if(!nodes.length){canvas.innerHTML='<div class="tree-empty">暂无词条。点击“新建主线”开始构建故事树。</div>';renderDetails();return}
- const width=100+maxLevel*320+220,height=Math.max(440,cursor+20);
+ const width=100+maxLevel*320+220,height=Math.max(440,cursor+20,...Array.from(positions.values(),p=>p.y+55));
  canvas.style.width=width+'px';canvas.style.height=height+'px';
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','tree-lines');svg.setAttribute('width',width);svg.setAttribute('height',height);svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
  let activeLinkDrag=null;
